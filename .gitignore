@@ -1,0 +1,12 @@
+# Arduino-Bibliotheken (Library Manager), siehe README
+libraries/
+
+# Build-Artefakte und IDE
+build/
+*.elf
+*.hex
+*.bin
+*.o
+.vscode/
+.idea/
+.DS_Store
