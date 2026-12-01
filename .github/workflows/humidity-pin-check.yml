@@ -1,7 +1,11 @@
 name: Humidity pin check
 
 on:
+  # Branch pushes are covered by the pull_request event, so limiting push to main
+  # avoids running the check twice on every commit to a branch with an open PR.
+  # Keeping main here still gives a post-merge run on main itself.
   push:
+    branches: [main]
   pull_request:
 
 jobs:
