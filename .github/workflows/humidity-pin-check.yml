@@ -1,0 +1,19 @@
+name: Humidity pin check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  humidity-pin:
+    name: Humidity sensor pin is the same in every sketch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check humidity sensor pin
+        run: python3 tools/check_humidity_pin.py
