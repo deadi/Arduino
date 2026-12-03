@@ -1,6 +1,6 @@
 #include <LedControl.h>
 #include "dht_nonblocking.h"
-#include "mario.h"
+#include "melodie.h"
 
 #define DHT_SENSOR_TYPE DHT_TYPE_11
 
@@ -22,7 +22,7 @@ const int STEP_CM = 20;    // pro STEP_cm eine Spalte mehr je Seite
 const int COLS = 8 * NUM_DEVICES;
 const int HALF = COLS / 2;  // Spalten je Seite der Mitte
 const unsigned long DISTANCE_INTERVAL_MS = 100;  // Datenblatt: ueber 60 ms
-const unsigned long MARIO_COOLDOWN_MS = 10000;   // verhindert Neustart durch Echo-Aussetzer
+const unsigned long MELODIE_COOLDOWN_MS = 10000;   // verhindert Neustart durch Echo-Aussetzer
 
 DHT_nonblocking dht_sensor(DHT_SENSOR_PIN, DHT_SENSOR_TYPE);
 LedControl lc = LedControl(DIN_PIN, CLK_PIN, CS_PIN, NUM_DEVICES);
@@ -135,12 +135,12 @@ void loop() {
     draw(humidity_row, bar_level);
   }
 
-  // Balken voll (maximale Naehe): Mario-Thema einmal spielen
-  static unsigned long mario_timestamp = 0;
-  static bool mario_played = false;
-  if (reached_full && (!mario_played || millis() - mario_timestamp >= MARIO_COOLDOWN_MS)) {
-    mario_played = true;
-    playMario(BUZZER_PIN);  // blockiert ca. 1.7 s
-    mario_timestamp = millis();
+  // Balken voll (maximale Naehe): Melodie einmal spielen
+  static unsigned long melodie_timestamp = 0;
+  static bool melodie_played = false;
+  if (reached_full && (!melodie_played || millis() - melodie_timestamp >= MELODIE_COOLDOWN_MS)) {
+    melodie_played = true;
+    playMelodie(BUZZER_PIN);  // blockiert ca. 1.7 s
+    melodie_timestamp = millis();
   }
 }

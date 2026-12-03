@@ -1,5 +1,4 @@
-#include "mario.h"
-//#include "knightrider.h"
+#include "melodie.h"
 
 const int BUZZER_PIN = 9;
 
@@ -8,7 +7,6 @@ void setup() {
 }
 
 void loop() {
-  playMario(BUZZER_PIN);
-  //playKnightRider(BUZZER_PIN);
+  playMelodie(BUZZER_PIN);
   delay(10000);
 }

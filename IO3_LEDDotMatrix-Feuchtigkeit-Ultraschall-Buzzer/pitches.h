@@ -1,7 +1,7 @@
 #ifndef PITCHES_H
 #define PITCHES_H
 
-// Nur die Noten, die mario.h braucht (Frequenzen in Hz)
+// Nur die Noten, die melodie.h braucht (Frequenzen in Hz)
 #define NOTE_E3  165
 #define NOTE_G3  196
 #define NOTE_A3  220
