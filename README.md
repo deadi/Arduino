@@ -14,10 +14,10 @@ Ein Sketch ist ein Ordner. Der Ordnername entspricht dem Namen der `.ino`, pro O
 | `SmokeTest_Ultraschall` | HC-SR04, Abstand in cm |
 | `SmokeTest_DHT11` | DHT11, Temperatur und Feuchte |
 | `SmokeTest_Buzzer_Tonleiter` | Passiver Buzzer, Tonleiter |
-| `SmokeTest_Buzzer_Mario` | Passiver Buzzer, Mario-Anfangssequenz, Knight Rider |
+| `SmokeTest_Buzzer_Melodie` | Passiver Buzzer, eigene Melodie |
 | `IO1_LEDDotMatrix-Feuchtigkeit` | Feuchte als Linie auf der Matrix |
 | `IO2_LEDDotMatrix-Feuchtigkeit-Ultraschall` | IO1 plus Abstand als Balken aus der Mitte |
-| `IO3_LEDDotMatrix-Feuchtigkeit-Ultraschall-Buzzer` | IO2 plus Mario-Thema, wenn der Balken voll ist |
+| `IO3_LEDDotMatrix-Feuchtigkeit-Ultraschall-Buzzer` | IO2 plus Melodie, wenn der Balken voll ist |
 
 Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3).
 
@@ -58,7 +58,7 @@ Die GPIOs des Pico W vertragen keine 5 V.
 - Arduino IDE, Board: Arduino Mega or Mega 2560, Processor ATmega2560, Baudrate im Seriellen Monitor 9600.
 - Bibliothek `LedControl` von Eberhard Fahle (v1.0.6), Library Manager. Sie liegt in `libraries/` und ist nicht im Repo.
 - `dht_nonblocking.h` und `dht_nonblocking.cpp` (ELEGOO) liegen als Kopie in jedem Sketch-Ordner, der den DHT11 nutzt. Das ist nötig, weil Arduino nur Dateien im Sketch-Ordner findet.
-- `pitches.h` und `mario.h` liegen ebenfalls als Kopie in den Buzzer-Sketches.
+- `pitches.h` und `melodie.h` liegen ebenfalls als Kopie in den Buzzer-Sketches.
 
 ### Pico W
 

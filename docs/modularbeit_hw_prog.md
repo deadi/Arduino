@@ -584,9 +584,9 @@ Stufe 2
 ## IO3: LEDDotMatrix-Feuchtigkeit-Ultraschall-Buzzer
 Grundlage:[[#IO2 LEDDotMatrix-Feuchtigkeit-Ultraschall]]
 
-Transfer: claude-sonnet-5-5, kombiniert den Sketch oben mit `mario.h` (Anfangssequenz) und dem Buzzer an D9.
+Transfer: claude-sonnet-5-5, kombiniert den Sketch oben mit `melodie.h` (eigene Melodie) und dem Buzzer an D9.
 
-Ziel: Wenn alle LED voll sind. Das heisst die Maximale Nähe erreicht ist des Ultraschall Sensors. Soll einmal Das Thema getriggert werden.
+Ziel: Wenn alle LED voll sind. Das heisst die Maximale Nähe erreicht ist des Ultraschall Sensors. Soll einmal die Melodie getriggert werden.
 - [x] Hebe die Code Zeile hervor, welche triggert.
 
 ### Verdrahtung Buzzer (zusätzlich)
@@ -603,15 +603,15 @@ Ziel: Wenn alle LED voll sind. Das heisst die Maximale Nähe erreicht ist des Ul
 
 ### Auslöser
 - Voll = `bar_level == HALF` (Stufe 4 bei 1 Modul, Abstand unter 40 cm bei `STEP_CM` = 20).
-- `reached_full` ist nur beim **Wechsel** auf voll wahr (`new_level == HALF && bar_level != HALF`). Das Thema startet einmal beim Erreichen, nicht dauernd, solange der Balken voll bleibt.
-- `MARIO_COOLDOWN_MS` = 10 s: Echo-Aussetzer (`Stufe 0` zwischen zwei `Stufe 4`, siehe Messung oben) würden sonst das Thema neu starten.
-- `playMario` zeichnet erst nach `draw()`, der volle Balken ist also sichtbar, während das Thema läuft.
-- Konflikt: `playMario` blockiert ca. 1.7 s (16 Noten × 108 ms). In dieser Zeit friert die Anzeige ein und `pulseIn` und DHT werden nicht gelesen. Für einen einmaligen Effekt ist das in Ordnung, für Dauerbetrieb müsste die Melodie nicht blockierend mit `millis()` laufen.
+- `reached_full` ist nur beim **Wechsel** auf voll wahr (`new_level == HALF && bar_level != HALF`). Die Melodie startet einmal beim Erreichen, nicht dauernd, solange der Balken voll bleibt.
+- `MELODIE_COOLDOWN_MS` = 10 s: Echo-Aussetzer (`Stufe 0` zwischen zwei `Stufe 4`, siehe Messung oben) würden sonst die Melodie neu starten.
+- `playMelodie` zeichnet erst nach `draw()`, der volle Balken ist also sichtbar, während die Melodie läuft.
+- Konflikt: `playMelodie` blockiert ca. 1.7 s (16 Noten × 108 ms). In dieser Zeit friert die Anzeige ein und `pulseIn` und DHT werden nicht gelesen. Für einen einmaligen Effekt ist das in Ordnung, für Dauerbetrieb müsste die Melodie nicht blockierend mit `millis()` laufen.
 
 ```cpp
 #include <LedControl.h>
 #include "dht_nonblocking.h"
-#include "mario.h"
+#include "melodie.h"
 
 #define DHT_SENSOR_TYPE DHT_TYPE_11
 
@@ -633,7 +633,7 @@ const int STEP_CM = 20;    // pro STEP_cm eine Spalte mehr je Seite
 const int COLS = 8 * NUM_DEVICES;
 const int HALF = COLS / 2;  // Spalten je Seite der Mitte
 const unsigned long DISTANCE_INTERVAL_MS = 100;  // Datenblatt: ueber 60 ms
-const unsigned long MARIO_COOLDOWN_MS = 10000;   // verhindert Neustart durch Echo-Aussetzer
+const unsigned long MELODIE_COOLDOWN_MS = 10000;   // verhindert Neustart durch Echo-Aussetzer
 
 DHT_nonblocking dht_sensor(DHT_SENSOR_PIN, DHT_SENSOR_TYPE);
 LedControl lc = LedControl(DIN_PIN, CLK_PIN, CS_PIN, NUM_DEVICES);
@@ -746,14 +746,14 @@ void loop() {
     draw(humidity_row, bar_level);
   }
 
-  // Balken voll (maximale Naehe): Mario-Thema einmal spielen
-  static unsigned long mario_timestamp = 0;
-  static bool mario_played = false;
-  // >>> TRIGGER: diese Zeile startet das Thema
-  if (reached_full && (!mario_played || millis() - mario_timestamp >= MARIO_COOLDOWN_MS)) {
-    mario_played = true;
-    playMario(BUZZER_PIN);  // <<< spielt das Thema, blockiert ca. 1.7 s
-    mario_timestamp = millis();
+  // Balken voll (maximale Naehe): Melodie einmal spielen
+  static unsigned long melodie_timestamp = 0;
+  static bool melodie_played = false;
+  // >>> TRIGGER: diese Zeile startet die Melodie
+  if (reached_full && (!melodie_played || millis() - melodie_timestamp >= MELODIE_COOLDOWN_MS)) {
+    melodie_played = true;
+    playMelodie(BUZZER_PIN);  // <<< spielt die Melodie, blockiert ca. 1.7 s
+    melodie_timestamp = millis();
   }
 }
 ```
@@ -761,12 +761,12 @@ void loop() {
 ```
 ~/Arduino/IO3_LEDDotMatrix-Feuchtigkeit-Ultraschall-Buzzer/
 ├── IO3_LEDDotMatrix-Feuchtigkeit-Ultraschall-Buzzer.ino
-├── mario.h
+├── melodie.h
 ├── pitches.h
 ├── dht_nonblocking.h
 └── dht_nonblocking.cpp
 ```
-- Erwartung: Wie im Sketch oben. Sobald der Balken die ganze Matrix füllt (Hand unter 40 cm), spielt der Buzzer einmal die Mario-Anfangssequenz. Frühestens nach 10 s kann sie erneut starten.
+- Erwartung: Wie im Sketch oben. Sobald der Balken die ganze Matrix füllt (Hand unter 40 cm), spielt der Buzzer einmal die eigene Melodie. Frühestens nach 10 s kann sie erneut starten.
 
 # Quellenangabe
 1. Handsontec, MAX7219 4-in-1 Dot Matrix Module, Datenblatt https://handsontec.com/dataspecs/module/MAX7219-4-In-1.pdf
