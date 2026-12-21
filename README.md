@@ -18,8 +18,10 @@ Ein Sketch ist ein Ordner. Der Ordnername entspricht dem Namen der `.ino`, pro O
 | `IO1_LEDDotMatrix-Feuchtigkeit` | Feuchte als Linie auf der Matrix |
 | `IO2_LEDDotMatrix-Feuchtigkeit-Ultraschall` | IO1 plus Abstand als Balken aus der Mitte |
 | `IO3_LEDDotMatrix-Feuchtigkeit-Ultraschall-Buzzer` | IO2 plus Melodie, wenn der Balken voll ist |
+| `untested/IO4_Mega-Pico-UART_Mega` / `_Pico` | IO3 plus UART zum Pico W: Status auf dem OLED (Taster 1: 1 min ein), Taster 2 schaltet den Buzzer ON/OFF, Melodie bei Feuchte über 80 % statt beim Balken (Pegelwandler nötig) |
+| `untested/IO4_Mega-Pico-I2C_Mega` / `_Pico` | wie UART-Variante, aber über I2C: Mega Master (D20/D21), Pico Slave `0x42` an GP6/GP7 (Pegelwandler nötig). Aktuelle Variante |
 
-Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3).
+Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3). In `untested/` liegen Sketches, die nur kompiliert, aber noch nicht aufgebaut oder getestet wurden (IO4).
 
 ### Raspberry Pi Pico W
 
@@ -28,6 +30,7 @@ Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3).
 | `SmokeTest_PicoW_OLED` | SSD1327 mit Adafruit-Bibliothek, Graustufen, Chip-Temperatur |
 | `PicoW_Pferd` | Animation: Pferd beim Trinken (`horse.h` im selben Ordner) |
 | `PicoW_Loki` | Ausblick: sendet die Chip-Temperatur an Grafana Alloy |
+| `IO5_PicoW-Feuchtigkeit-OLED-Buzzer-Alloy` | Alles auf dem Pico W ohne Mega: kapazitiver Bodenfeuchtesensor (analog), OLED, Buzzer-Melodie bei Bodenfeuchte unter 25 % (zu trocken), Senden an Alloy. Taster 1 OLED ein/aus, Taster 2 Buzzer ON/OFF. Ausbaustufe: HC-SR04 schaltet ein Licht in Home Assistant (nur Prototyp-Variablen). Noch nicht aufgebaut |
 
 ## Pins
 
@@ -39,6 +42,7 @@ Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3).
 | D7 / D8 | HC-SR04, TRIG / ECHO |
 | D9 | Buzzer, über 1 kΩ an die Basis eines NPN-Transistors (2N2222A) |
 | D51 / D52 / D53 | MAX7219, DIN / CLK / CS |
+| D18 / D19 | Serial1 TX / RX zum RP2040 (über Pegelwandler 5 V ↔ 3.3 V) |
 
 ### Pico W
 
@@ -48,6 +52,20 @@ Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3).
 | GND, Pin 38 | GND, schwarz |
 | GP4, Pin 6 | Data (SDA), blau |
 | GP5, Pin 7 | Clk (SCL), gelb |
+
+| GP14 / GP15 | Taster 1 (OLED 1 min ein) / Taster 2 (Buzzer ON/OFF), gegen GND, `INPUT_PULLUP` |
+| GP0 / GP1 | nur UART-Variante: TX / RX zum Mega (über Pegelwandler) |
+| GP6 / GP7 | I2C-Variante: SDA / SCL zum Mega D20 / D21 (über Pegelwandler) |
+
+IO5 (alles auf dem Pico W):
+
+| Pin | Bauteil |
+| --- | ------- |
+| GP26, Pin 31 (A0) | Bodenfeuchtesensor, AOUT (VCC 3V3) |
+| GP9, Pin 12 | Buzzer, über 1 kΩ an die Basis von Q1 (Buzzer an VBUS, Pin 40) |
+| GP4 / GP5, Pin 6 / 7 | OLED, SDA / SCL |
+| GP14 / GP15, Pin 19 / 20 | Taster 1 (OLED ein/aus) / Taster 2 (Buzzer ON/OFF) |
+| GP6 / GP7, Pin 9 / 10 | Ausbaustufe: HC-SR04 TRIG / ECHO (ECHO über Teiler 1 kΩ / 2 kΩ), nur als Variablen im Sketch |
 
 Die GPIOs des Pico W vertragen keine 5 V.
 
@@ -65,6 +83,6 @@ Die GPIOs des Pico W vertragen keine 5 V.
 - Boards Manager: `Raspberry Pi Pico/RP2040` (Earle F. Philhower), zusätzliche URL `https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json`. Board: Raspberry Pi Pico W.
 - Bibliothek `Adafruit SSD1327` samt `Adafruit GFX` und `Adafruit BusIO`, Library Manager.
 - Serieller Monitor 115200.
-- `PicoW_Loki`: eigene `secrets.h` mit `WIFI_SSID`, `WIFI_PASS` und `ALLOY_URL` anlegen. Sie steht in `.gitignore`.
+- `PicoW_Loki` und IO5: eigene `secrets.h` mit `WIFI_SSID`, `WIFI_PASS` und `ALLOY_URL` anlegen. Sie steht in `.gitignore`.
 - Der Sketch bleibt im Flash und startet beim Einstecken ohne BOOTSEL.
 - Upload scheitert mit `No drive to deploy`: Port des Pico wählen, oder BOOTSEL halten, einstecken, erneut hochladen.
