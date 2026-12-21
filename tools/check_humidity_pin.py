@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Verify that every sketch wires the humidity sensor (DHT) to the same pin.
+"""Verify that every sketch wires the humidity sensor (DHT or soil) to the same pin.
+
+All sketches for one board read the humidity sensor on one physical pin. The pin is
+compared per board type (Mega 2560, Pico W): an analog soil sensor on the Pico W
+must sit on an ADC pin (GP26 to GP28), the Mega DHT11 sits on D2.
 
 All sketches in this repo read one physical DHT11 on one physical pin. Nothing in
 the Arduino toolchain notices when one sketch's pin drifts out of sync with the
@@ -62,6 +66,8 @@ SENSOR_PATTERNS = [
     re.compile(r"\bDHT_SENSOR_TYPE\b"),
     re.compile(r"\breadHumidity\b"),
     re.compile(r"\bDHT(?:11|21|22)\b"),
+    # analog soil moisture sensor, pin declared as SOIL_HUMIDITY_PIN or similar
+    re.compile(r"\b\w*HUMIDITY_PIN\b"),
 ]
 
 # A literal pin value, or an identifier to resolve through the symbol table.
@@ -194,6 +200,19 @@ def normalise(value: str) -> str:
     return str(int(value, 0))
 
 
+BOARD_HINTS = [
+    ("Pico W", re.compile(r"Raspberry Pi Pico|arduino-pico|<WiFi\.h>", re.IGNORECASE)),
+]
+
+
+def detect_board(ino_raw: str) -> str:
+    """Board type of a sketch, from hints in the raw .ino (comments included)."""
+    for board, pattern in BOARD_HINTS:
+        if pattern.search(ino_raw):
+            return board
+    return "Mega 2560"
+
+
 def line_of(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
 
@@ -264,6 +283,7 @@ def main(argv: list[str]) -> int:
         return 2
 
     checked: list[tuple[str, str, str, int, str]] = []  # sketch, pin, file, line, kind
+    boards: dict[str, str] = {}  # sketch -> board type
     skipped: list[str] = []
     missing: list[str] = []
     internal_conflicts: list[tuple[str, list[tuple[str, str, int, str]]]] = []
@@ -291,6 +311,12 @@ def main(argv: list[str]) -> int:
             continue
         pin, where, line, kind = found[0]
         checked.append((sketch, pin, where, line, kind))
+        ino_raw = "".join(
+            open(os.path.join(sketch_dir, f), encoding="utf-8", errors="replace").read()
+            for f in sorted(os.listdir(sketch_dir))
+            if f.endswith(".ino")
+        )
+        boards[sketch] = detect_board(ino_raw)
 
     print(f"Humidity sensor pin check -- {root}")
     print()
@@ -298,22 +324,30 @@ def main(argv: list[str]) -> int:
         width = max(len(s) for s, *_ in checked)
         print("Sketches using a humidity sensor:")
         for sketch, pin, where, line, kind in checked:
-            print(f"  {sketch:<{width}}  pin {pin:<4} ({where}:{line}, {kind})")
+            print(
+                f"  {sketch:<{width}}  {boards[sketch]:<9} pin {pin:<4} "
+                f"({where}:{line}, {kind})"
+            )
         print()
     if skipped:
         print(f"Skipped (no humidity sensor): {', '.join(skipped)}")
         print()
 
-    pins = sorted({pin for _, pin, _, _, _ in checked})
     failed = False
-
-    if len(pins) > 1:
-        failed = True
-        print(f"FAIL: sketches disagree on the humidity sensor pin: {', '.join(pins)}")
-        for pin in pins:
-            users = [s for s, p, _, _, _ in checked if p == pin]
-            print(f"  pin {pin}: {', '.join(users)}")
-        print()
+    # The pin must agree within one board type.
+    for board in sorted(set(boards.values())):
+        on_board = [(sk, p) for sk, p, *_ in checked if boards[sk] == board]
+        board_pins = sorted({p for _, p in on_board})
+        if len(board_pins) > 1:
+            failed = True
+            print(
+                f"FAIL: {board} sketches disagree on the humidity sensor pin: "
+                f"{', '.join(board_pins)}"
+            )
+            for pin in board_pins:
+                users = [sk for sk, p in on_board if p == pin]
+                print(f"  pin {pin}: {', '.join(users)}")
+            print()
 
     for sketch, found in internal_conflicts:
         failed = True
@@ -339,9 +373,13 @@ def main(argv: list[str]) -> int:
         print("No sketch uses a humidity sensor -- nothing to compare.")
         return 0
 
+    summary = ", ".join(
+        f"{board} pin {sorted({p for sk, p, *_ in checked if boards[sk] == board})[0]}"
+        for board in sorted(set(boards.values()))
+    )
     print(
         f"OK: all {len(checked)} sketch(es) using a humidity sensor "
-        f"agree on pin {pins[0]}."
+        f"agree per board ({summary})."
     )
     return 0
 
