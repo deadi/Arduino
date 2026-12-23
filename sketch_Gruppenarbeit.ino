@@ -3,6 +3,7 @@
 
 //Präprozessor-Anweisungen
 #include <LiquidCrystal.h> //Bibliothek für LCD-Display
+#include <Thread.h>  //Bibliothek für Multithreading
 
 //Symbolische Konstanten, globale Variablen
   //Debug Konfiguration
@@ -24,12 +25,18 @@
   //Buzzer
 #define buzzerPin 7
 
-  //LiquidCrystal Variable für das LCD-Display (rs, enable, d4, d5, d6, d7)
+  //LiquidCrystal Objekt für das LCD-Display (rs, enable, d4, d5, d6, d7)
 LiquidCrystal lcd(52, 50, 48, 46, 44, 42);
+  //Threads Objekt
+Thread bodensensorThread = Thread();
 
   //Globale Variablen
 int feuchtStand = 100; //Variable um die Zustandsänderungen zu prüfen
 int feuchtMessung; //Type long(!) constraint by the map function used later
+const int bodenTrocken = 520;
+const int bodenNass = 260;
+const int SOIL_SAMPLES = 16;                  // Mittelwert gegen Rauschen
+const unsigned long SOIL_INTERVAL_MS = 1000;
 
   //Emojis für LCD-Display
 byte happyfaceTL[8] = {
@@ -78,6 +85,7 @@ byte deadfaceBR[8] = {
   B00001, B11101, B10101, B10101, B01001, B00010, B11100, B00000};
 
 //Funktionsprototypen
+int messen_bodenfeuchtigkeit();
 
 //Setup Funktion
 void setup() {
@@ -94,6 +102,9 @@ void setup() {
   lcd.begin(16, 2);
   //Passive Buzzer
   pinMode(buzzerPin, OUTPUT);
+  //Setup Bondensensor Thread
+  bodensensorThread.setInterval(5000);
+  bodensensorThread.onRun(messen_bodenfeuchtigkeit); 
 
   //Festlegen des Startzustands
   //Sensoren
@@ -104,56 +115,20 @@ void setup() {
   analogWrite(greenledPin, 0);
   analogWrite(blueledPin, 0);
   //LCD-Display
-  lcd.clear()
+  lcd.clear();
   //Passive Buzzer
   digitalWrite(buzzerPin, 0);
 }
 
 void loop() {
 
-  //Ermitteln der Bodenfeuchtigkeit und umrechnen in Prozentwert
-  DEBUG_PRINTLN(millis());
-  feuchtMessung = analogRead(bodensensorPin);
-  DEBUG_PRINT("Analog read:");
-  DEBUG_PRINTLN(feuchtMessung);
-  feuchtMessung = map(feuchtMessung, 0, 1023, 0, 100);
-  DEBUG_PRINT("Analog converted:");
-  DEBUG_PRINTLN(feuchtMessung);
+  //Messen der Bodenfeuchtigkeit
+  if(bodensensorThread.shouldRun()){
+    bodensensorThread.run();
+  }
 
   //Zustandsänderung
-  if (feuchtStand == 50 && feuchtMessung == 49){
-    output1(HIGH);
-    output2(HIGH);
-    output3(HIGH);
-    feuchtStand == feuchtMessung;
-  }
-  else if (feuchtStand == 20 && feuchtMessung == 19){
-    output1(HIGH);
-    output2(HIGH);
-    output3(HIGH);
-    feuchtStand == feuchtMessung;
-  }
-  else if (feuchtStand == 10 && feuchtMessung == 9){
-    output1(HIGH);
-    output2(HIGH);
-    output3(HIGH);
-    feuchtStand == feuchtMessung;
-  }
-  else if (feuchtStand == 1 && feuchtMessung == 0){
-    output1(HIGH);
-    output2(HIGH);
-    output3(HIGH);
-    feuchtStand == feuchtMessung;
-  }
-  else if (feuchtMessung > feuchtStand){
-    output1(HIGH);
-    output2(HIGH);
-    output3(HIGH);
-    feuchtStand == feuchtMessung;
-  }
-  else{
-    feuchtStand == feuchtMessung;
-  }
+
 
   //Zustand
   if (50 <= feuchtMessung && feuchtMessung <= 100){
@@ -264,5 +239,15 @@ void loop() {
     lcd.setCursor(3,1);
     lcd.print("so evil?");
   }
-  delay(300000); //Bodenfeuchtigkeit wird jede 5 Minute gemessen
+}
+
+int messen_bodenfeuchtigkeit(){
+  //Ermitteln der Bodenfeuchtigkeit und umrechnen in Prozentwert
+  DEBUG_PRINTLN(millis());
+  feuchtMessung = analogRead(bodensensorPin);
+  DEBUG_PRINT("Analog read:");
+  DEBUG_PRINTLN(feuchtMessung);
+  feuchtMessung = map(feuchtMessung, bodenNass, bodenTrocken, 0, 100);
+  DEBUG_PRINT("Analog converted:");
+  DEBUG_PRINTLN(feuchtMessung);
 }
