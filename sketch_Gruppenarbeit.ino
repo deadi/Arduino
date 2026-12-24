@@ -27,6 +27,9 @@
 #define blueledPin 4
   //Buzzer
 #define buzzerPin 7
+  //Knopf
+#define knopf1 8
+#define knopf2 9
 
   //LiquidCrystal Objekt für das LCD-Display (rs, enable, d4, d5, d6, d7)
 LiquidCrystal lcd(52, 50, 48, 46, 44, 42);
@@ -44,6 +47,10 @@ const int bodenNass = 260;
 const unsigned long bodenInterval = 5000;  //Dauer zwischen zwei Messungen der Bodenfeuchtigkeit
 unsigned long vergangeneZeit;  //Für kurze Anzeige ohne delay()
 const int bodenfeuchtigkeitAnzeigeDauer = 2500;  //Dauer der Anzeige Bodenfeuchtigkeit !! muss kleiner als bodenInterval sein
+
+  //Wochentag-Array
+char wochentag [7][3] = {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"} ;
+
 
   //Emojis für LCD-Display
 byte happyfaceTL[8] = {
@@ -107,10 +114,14 @@ void setup() {
   pinMode(redledPin, OUTPUT);
   pinMode(greenledPin, OUTPUT);
   pinMode(blueledPin, OUTPUT);
-  //LCD-Display
-  lcd.begin(16, 2);
   //Passive Buzzer
   pinMode(buzzerPin, OUTPUT);
+  //Knopf
+  pinMode(knopf1, INPUT);
+  pinMode(knopf2, INPUT);
+  //LCD-Display
+  lcd.begin(16, 2);
+
   //Setup Bondensensor Thread
   bodensensorThread.setInterval(bodenInterval);
   bodensensorThread.onRun(wrapper);
@@ -118,7 +129,7 @@ void setup() {
   uhr.begin();
   uhr.setFormat(24);
   uhr.setTime("15:25:35");
-  uhr.setDate("12:23:2026");
+  uhr.setDate("12/23/2026");
   uhr.setDay(3);
 
   //Festlegen des Startzustands
@@ -129,16 +140,26 @@ void setup() {
   analogWrite(redledPin, 0);
   analogWrite(greenledPin, 0);
   analogWrite(blueledPin, 0);
+  //Knopf
+  digitalWrite(knopf1, LOW);
+  digitalWrite(knopf2, LOW);
+
   //LCD-Display
   lcd.clear();
   //Passive Buzzer
-  digitalWrite(buzzerPin, 0);
+  digitalWrite(buzzerPin, LOW);
 }
 
 void loop() {
+  if(digitalRead(knopf1) == HIGH){
+    lcd.clear();
+    lcd.print("Pressed");
+  }
 
   //Uhranzeige
   lcd.home();
+  lcd.print(wochentag[uhr.getDay()]);
+  lcd.print(", ");
   lcd.print(uhr.getDate());
   lcd.print(".");
   lcd.print(uhr.getMonth());
