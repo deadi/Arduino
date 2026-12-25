@@ -44,9 +44,13 @@ int feuchtMessung = 1000; //Type long(!) constraint by the map function used lat
 const int bodenTrocken = 520;
 const int bodenNass = 260;
 //const int SOIL_SAMPLES = 16;                  // Mittelwert gegen Rauschen??
-const unsigned long bodenInterval = 5000;  //Dauer zwischen zwei Messungen der Bodenfeuchtigkeit
+const unsigned long bodenInterval = 15000;  //Dauer zwischen zwei Messungen der Bodenfeuchtigkeit
 unsigned long vergangeneZeit;  //Für kurze Anzeige ohne delay()
 const int bodenfeuchtigkeitAnzeigeDauer = 2500;  //Dauer der Anzeige Bodenfeuchtigkeit !! muss kleiner als bodenInterval sein
+unsigned long knopfStartZeit;
+long langerDruck = 3000;
+bool knopfGedrueckt = false;
+bool langerDruckAktiv = false;
 
   //Wochentag-Array
 char wochentag [7][3] = {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"} ;
@@ -102,6 +106,7 @@ byte deadfaceBR[8] = {
 void wrapper(); //wrapper-Funktion: Thread funktioniert nur mit callback-Funktionen ohne args
 int messen_bodenfeuchtigkeit(int *);  //nicht wirklich nötig, weil die Funktion erst nach der Funktion wrapper aufgerufen wird
 void anzeigen_bodenfeuchtigkeit();  ////nicht wirklich nötig, weil die Funktion erst nach der Funktion wrapper aufgerufen wird
+void anpassen_zeit();  //Funktion zur Anpassung des Datums und der Uhr
 
 //Setup Funktion
 void setup() {
@@ -117,8 +122,8 @@ void setup() {
   //Passive Buzzer
   pinMode(buzzerPin, OUTPUT);
   //Knopf
-  pinMode(knopf1, INPUT);
-  pinMode(knopf2, INPUT);
+  pinMode(knopf1, INPUT_PULLUP);
+  pinMode(knopf2, INPUT_PULLUP);
   //LCD-Display
   lcd.begin(16, 2);
 
@@ -131,6 +136,7 @@ void setup() {
   uhr.setTime("15:25:35");
   uhr.setDate("12/23/2026");
   uhr.setDay(3);
+  DEBUG_PRINTLN(uhr.convert(uhr.getHour()));
 
   //Festlegen des Startzustands
   //Sensoren
@@ -141,9 +147,8 @@ void setup() {
   analogWrite(greenledPin, 0);
   analogWrite(blueledPin, 0);
   //Knopf
-  digitalWrite(knopf1, LOW);
-  digitalWrite(knopf2, LOW);
-
+  digitalWrite(knopf1, HIGH);
+  digitalWrite(knopf2, HIGH);
   //LCD-Display
   lcd.clear();
   //Passive Buzzer
@@ -151,9 +156,29 @@ void setup() {
 }
 
 void loop() {
-  if(digitalRead(knopf1) == HIGH){
-    lcd.clear();
-    lcd.print("Pressed");
+  DEBUG_PRINT(uhr.getDay());
+  if(digitalRead(knopf1) == LOW){  //Knopf wird gedrückt
+    if(knopfGedrueckt == false){  //Knopf war vorher nicht gedrückt (change of state)
+        //Knopf wird gedrückt
+        knopfGedrueckt = true;
+        knopfStartZeit = millis();
+    }
+    if((millis() - knopfStartZeit > langerDruck) && (langerDruckAktiv == false)){
+        DEBUG_PRINT("Langer Druck.");
+        langerDruckAktiv = true;
+        anpassen_zeit();
+    }
+  }
+  else{
+    if (knopfGedrueckt == true){
+        if(langerDruckAktiv == true){
+            langerDruckAktiv = false; //Reset den langerDruckAktiv-Variabel
+        }
+        else{
+            DEBUG_PRINT("Kurzer Druck.");
+        }
+    knopfGedrueckt = false;  //Reset den Knopf
+    }
   }
 
   //Uhranzeige
@@ -309,4 +334,33 @@ void anzeigen_bodenfeuchtigkeit(){
     }
   }
   lcd.clear();
+}
+
+void anpassen_zeit(){
+    bool quit = 0;
+    int tag = uhr.getDay();
+    bool numberChanged = false;
+    bool lastButtonState = true;
+    unsigned long lastDebounceTime;
+    int debounceDelay = 50;
+    lcd.home();
+    lcd.blink();
+    DEBUG_PRINT("quit boolean: ");
+    DEBUG_PRINTLN(quit);  
+    while (quit == 0){
+        if(millis() - lastDebounceTime > debounceDelay){
+            if(digitalRead(knopf2) != lastButtonState){
+                lastButtonState = digitalRead(knopf2);
+                lastDebounceTime = millis();
+                if(digitalRead(knopf2) == LOW){
+                    tag = (tag + 1)%7;
+                    uhr.setDay(tag);
+                    lcd.print(wochentag[uhr.getDay()]);
+                    lcd.home();
+                    DEBUG_PRINT("New Tag:");
+                    DEBUG_PRINTLN(tag);
+                }
+            }
+        }
+    }
 }
