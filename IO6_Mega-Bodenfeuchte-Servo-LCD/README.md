@@ -93,7 +93,7 @@ LCD-Kabel, zwei 6er-Stecker. Massgebend ist die Pin-Nummer auf dem LCD, die Farb
 2. Im Hauptordner des Repos bauen. `-DWOKWI` ist nötig, weil der Servo in Wokwi andersherum dreht als übliche Modellbau-Servos:
 
    ```bash
-   ARDUINO_DIRECTORIES_USER="$PWD" arduino-cli compile -b arduino:avr:mega --build-property compiler.cpp.extra_flags=-DWOKWI --output-dir untested/IO6_Mega-Bodenfeuchte-Servo-LCD/build untested/IO6_Mega-Bodenfeuchte-Servo-LCD
+   ARDUINO_DIRECTORIES_USER="$PWD" arduino-cli compile -b arduino:avr:mega --build-property compiler.cpp.extra_flags=-DWOKWI --output-dir IO6_Mega-Bodenfeuchte-Servo-LCD/build IO6_Mega-Bodenfeuchte-Servo-LCD
    ```
 3. Diesen Ordner in VS Code öffnen, `F1`, `Wokwi: Start Simulator`.
 

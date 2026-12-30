@@ -20,9 +20,9 @@ Ein Sketch ist ein Ordner. Der Ordnername entspricht dem Namen der `.ino`, pro O
 | `IO3_LEDDotMatrix-Feuchtigkeit-Ultraschall-Buzzer` | IO2 plus Melodie, wenn der Balken voll ist |
 | `untested/IO4_Mega-Pico-UART_Mega` / `_Pico` | IO3 plus UART zum Pico W: Status auf dem OLED (Taster 1: 1 min ein), Taster 2 schaltet den Buzzer ON/OFF, Melodie bei Feuchte über 80 % statt beim Balken (Pegelwandler nötig) |
 | `untested/IO4_Mega-Pico-I2C_Mega` / `_Pico` | wie UART-Variante, aber über I2C: Mega Master (D20/D21), Pico Slave `0x42` an GP6/GP7 (Pegelwandler nötig). Aktuelle Variante |
-| `untested/IO6_Mega-Bodenfeuchte-Servo-LCD` | Kapazitiver Bodenfeuchtesensor (analog) als Zeiger auf einem Servo (0 bis 100 % = 0 bis 180°) und auf dem LCD1602. Taster schaltet auf ein Poti um, das die Feuchte simuliert. Eigenständig, mit Wokwi-Simulation |
+| `IO6_Mega-Bodenfeuchte-Servo-LCD` | Kapazitiver Bodenfeuchtesensor (analog) als Zeiger auf einem Servo (0 bis 100 % = 0 bis 180°) und auf dem LCD1602. Taster schaltet auf ein Poti um, das die Feuchte simuliert. Eigenständig, mit Wokwi-Simulation |
 
-Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3), IO6 ist eigenständig. In `untested/` liegen Sketches, die nur kompiliert, aber noch nicht aufgebaut oder getestet wurden (IO4). IO6 liegt noch dort, ist aber aufgebaut und läuft.
+Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3), IO6 ist eigenständig. In `untested/` liegen Sketches, die nur kompiliert, aber noch nicht aufgebaut oder getestet wurden (IO4).
 
 ### Raspberry Pi Pico W
 
