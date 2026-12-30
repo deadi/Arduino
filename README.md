@@ -20,8 +20,9 @@ Ein Sketch ist ein Ordner. Der Ordnername entspricht dem Namen der `.ino`, pro O
 | `IO3_LEDDotMatrix-Feuchtigkeit-Ultraschall-Buzzer` | IO2 plus Melodie, wenn der Balken voll ist |
 | `untested/IO4_Mega-Pico-UART_Mega` / `_Pico` | IO3 plus UART zum Pico W: Status auf dem OLED (Taster 1: 1 min ein), Taster 2 schaltet den Buzzer ON/OFF, Melodie bei Feuchte über 80 % statt beim Balken (Pegelwandler nötig) |
 | `untested/IO4_Mega-Pico-I2C_Mega` / `_Pico` | wie UART-Variante, aber über I2C: Mega Master (D20/D21), Pico Slave `0x42` an GP6/GP7 (Pegelwandler nötig). Aktuelle Variante |
+| `untested/IO6_Mega-Bodenfeuchte-Servo-LCD` | Kapazitiver Bodenfeuchtesensor (analog) als Zeiger auf einem Servo (0 bis 100 % = 0 bis 180°) und auf dem LCD1602. Taster schaltet auf ein Poti um, das die Feuchte simuliert. Eigenständig, mit Wokwi-Simulation |
 
-Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3). In `untested/` liegen Sketches, die nur kompiliert, aber noch nicht aufgebaut oder getestet wurden (IO4).
+Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3), IO6 ist eigenständig. In `untested/` liegen Sketches, die nur kompiliert, aber noch nicht aufgebaut oder getestet wurden (IO4, IO6).
 
 ### Raspberry Pi Pico W
 
@@ -43,6 +44,15 @@ Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3). In `untested/` 
 | D9 | Buzzer, über 1 kΩ an die Basis eines NPN-Transistors (2N2222A) |
 | D51 / D52 / D53 | MAX7219, DIN / CLK / CS |
 | D18 / D19 | Serial1 TX / RX zum RP2040 (über Pegelwandler 5 V ↔ 3.3 V) |
+
+IO6 (eigener Aufbau, nicht mit IO1 bis IO4 auf demselben Mega: D2, D7 und D9 sind dort belegt):
+
+| Pin | Bauteil |
+| --- | ------- |
+| A0 / A1 | Bodenfeuchtesensor, AOUT / Simulations-Poti |
+| D7 | Taster SENSOR / POTI, gegen GND, `INPUT_PULLUP` |
+| D9 | Servo, Signal |
+| D12 / D11 / D5 / D4 / D3 / D2 | LCD1602, RS / E / D4 / D5 / D6 / D7 |
 
 ### Pico W
 
@@ -75,6 +85,7 @@ Die GPIOs des Pico W vertragen keine 5 V.
 
 - Arduino IDE, Board: Arduino Mega or Mega 2560, Processor ATmega2560, Baudrate im Seriellen Monitor 9600.
 - Bibliothek `LedControl` von Eberhard Fahle (v1.0.6), Library Manager. Sie liegt in `libraries/` und ist nicht im Repo.
+- IO6: Bibliotheken `Servo` und `LiquidCrystal`, Library Manager.
 - `dht_nonblocking.h` und `dht_nonblocking.cpp` (ELEGOO) liegen als Kopie in jedem Sketch-Ordner, der den DHT11 nutzt. Das ist nötig, weil Arduino nur Dateien im Sketch-Ordner findet.
 - `pitches.h` und `melodie.h` liegen ebenfalls als Kopie in den Buzzer-Sketches.
 

@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+firmware = 'build/IO6_Mega-Bodenfeuchte-Servo-LCD.ino.hex'
+elf = 'build/IO6_Mega-Bodenfeuchte-Servo-LCD.ino.elf'

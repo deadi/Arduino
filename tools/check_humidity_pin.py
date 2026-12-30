@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Verify that every sketch wires the humidity sensor (DHT or soil) to the same pin.
 
-All sketches for one board read the humidity sensor on one physical pin. The pin is
-compared per board type (Mega 2560, Pico W): an analog soil sensor on the Pico W
-must sit on an ADC pin (GP26 to GP28), the Mega DHT11 sits on D2.
+All sketches for one board read the same kind of humidity sensor on one physical pin.
+The pin is compared per board type (Mega 2560, Pico W) and sensor kind (DHT, soil): the
+Mega DHT11 sits on D2, an analog soil sensor needs an ADC pin (Mega A0, Pico W GP26).
 
-All sketches in this repo read one physical DHT11 on one physical pin. Nothing in
+A sketch that uses a DHT counts as DHT, any other humidity sensor as soil. Nothing in
 the Arduino toolchain notices when one sketch's pin drifts out of sync with the
 others -- each sketch compiles fine on its own -- so this script is the guardrail,
 run from CI on every push and pull request.
@@ -213,6 +213,13 @@ def detect_board(ino_raw: str) -> str:
     return "Mega 2560"
 
 
+# Any DHT pattern marks a sketch as DHT; the last SENSOR_PATTERNS entry is the generic
+# HUMIDITY_PIN name, which soil sensors share.
+def detect_sensor(ino_text: str) -> str:
+    """Sensor kind of a sketch: 'DHT' or 'soil'."""
+    return "DHT" if any(p.search(ino_text) for p in SENSOR_PATTERNS[:-1]) else "soil"
+
+
 def line_of(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
 
@@ -283,7 +290,7 @@ def main(argv: list[str]) -> int:
         return 2
 
     checked: list[tuple[str, str, str, int, str]] = []  # sketch, pin, file, line, kind
-    boards: dict[str, str] = {}  # sketch -> board type
+    boards: dict[str, str] = {}  # sketch -> board type and sensor kind
     skipped: list[str] = []
     missing: list[str] = []
     internal_conflicts: list[tuple[str, list[tuple[str, str, int, str]]]] = []
@@ -316,7 +323,7 @@ def main(argv: list[str]) -> int:
             for f in sorted(os.listdir(sketch_dir))
             if f.endswith(".ino")
         )
-        boards[sketch] = detect_board(ino_raw)
+        boards[sketch] = f"{detect_board(ino_raw)} {detect_sensor(ino_text)}"
 
     print(f"Humidity sensor pin check -- {root}")
     print()
@@ -325,7 +332,7 @@ def main(argv: list[str]) -> int:
         print("Sketches using a humidity sensor:")
         for sketch, pin, where, line, kind in checked:
             print(
-                f"  {sketch:<{width}}  {boards[sketch]:<9} pin {pin:<4} "
+                f"  {sketch:<{width}}  {boards[sketch]:<14} pin {pin:<4} "
                 f"({where}:{line}, {kind})"
             )
         print()
@@ -334,7 +341,7 @@ def main(argv: list[str]) -> int:
         print()
 
     failed = False
-    # The pin must agree within one board type.
+    # The pin must agree within one board type and sensor kind.
     for board in sorted(set(boards.values())):
         on_board = [(sk, p) for sk, p, *_ in checked if boards[sk] == board]
         board_pins = sorted({p for _, p in on_board})
