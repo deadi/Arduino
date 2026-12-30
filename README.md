@@ -22,7 +22,7 @@ Ein Sketch ist ein Ordner. Der Ordnername entspricht dem Namen der `.ino`, pro O
 | `untested/IO4_Mega-Pico-I2C_Mega` / `_Pico` | wie UART-Variante, aber über I2C: Mega Master (D20/D21), Pico Slave `0x42` an GP6/GP7 (Pegelwandler nötig). Aktuelle Variante |
 | `untested/IO6_Mega-Bodenfeuchte-Servo-LCD` | Kapazitiver Bodenfeuchtesensor (analog) als Zeiger auf einem Servo (0 bis 100 % = 0 bis 180°) und auf dem LCD1602. Taster schaltet auf ein Poti um, das die Feuchte simuliert. Eigenständig, mit Wokwi-Simulation |
 
-Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3), IO6 ist eigenständig. In `untested/` liegen Sketches, die nur kompiliert, aber noch nicht aufgebaut oder getestet wurden (IO4, IO6).
+Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3), IO6 ist eigenständig. In `untested/` liegen Sketches, die nur kompiliert, aber noch nicht aufgebaut oder getestet wurden (IO4). IO6 liegt noch dort, ist aber aufgebaut und läuft.
 
 ### Raspberry Pi Pico W
 
@@ -45,14 +45,14 @@ Die IO-Projekte bauen aufeinander auf (IO1, dann IO2, dann IO3), IO6 ist eigenst
 | D51 / D52 / D53 | MAX7219, DIN / CLK / CS |
 | D18 / D19 | Serial1 TX / RX zum RP2040 (über Pegelwandler 5 V ↔ 3.3 V) |
 
-IO6 (eigener Aufbau, nicht mit IO1 bis IO4 auf demselben Mega: D2, D7 und D9 sind dort belegt):
+IO6 (eigener Aufbau auf einem Prototype Shield, wie gelötet):
 
 | Pin | Bauteil |
 | --- | ------- |
-| A0 / A1 | Bodenfeuchtesensor, AOUT / Simulations-Poti |
-| D7 | Taster SENSOR / POTI, gegen GND, `INPUT_PULLUP` |
-| D9 | Servo, Signal |
-| D12 / D11 / D5 / D4 / D3 / D2 | LCD1602, RS / E / D4 / D5 / D6 / D7 |
+| A8 / A1 | Bodenfeuchtesensor, AOUT / Simulations-Poti |
+| D10 | Taster SENSOR / POTI, gegen GND, `INPUT_PULLUP` |
+| D4 | Servo, Signal |
+| D35 / D31 / D23 / D27 / D45 / D49 | LCD1602, RS / E / D4 / D5 / D6 / D7 |
 
 ### Pico W
 

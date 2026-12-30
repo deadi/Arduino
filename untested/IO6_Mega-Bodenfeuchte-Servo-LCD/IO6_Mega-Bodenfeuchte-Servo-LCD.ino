@@ -6,12 +6,13 @@
 #include <LiquidCrystal.h>
 #include <Servo.h>
 
-const int SOIL_HUMIDITY_PIN = A0;  // AOUT des Bodenfeuchtesensors
+// Pins wie auf dem geloeteten Shield (30.12.2026)
+const int SOIL_HUMIDITY_PIN = A8;  // AOUT des Bodenfeuchtesensors
 const int POTI_PIN = A1;           // Schleifer des Simulations-Potis
-const int BUTTON_MODE_PIN = 7;     // gegen GND, INPUT_PULLUP
-const int SERVO_PIN = 9;
+const int BUTTON_MODE_PIN = 10;    // gegen GND, INPUT_PULLUP
+const int SERVO_PIN = 4;
 
-LiquidCrystal lcd(12, 11, 5, 4, 3, 2);  // RS, E, D4, D5, D6, D7
+LiquidCrystal lcd(35, 31, 23, 27, 45, 49);  // RS, E, D4, D5, D6, D7
 Servo servo;
 
 // Kalibrierung, 10 Bit (0 bis 1023), am 30.12.2026 am eigenen Sensor (v1.2) gemessen.
